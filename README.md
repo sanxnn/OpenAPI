@@ -19,7 +19,75 @@ Gateway terpusat berbasis FastAPI untuk backend Cineon baru dan situs web pribad
 
 Fondasi FastAPI dan kontrak metadata TMDB tersedia. Progres implementasi dan verifikasi upstream dicatat di [progress tracker](docs-context/progress-tracker.md).
 
-## Menjalankan gateway
+## Menjalankan lokal di Linux tanpa Docker
+
+Siapkan Git, curl, dan Python 3.12 dengan modul `venv`.
+
+### 1. Siapkan virtual environment
+
+```bash
+git clone https://github.com/sanxnn/OpenAPI.git
+cd OpenAPI
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Jika repo sudah di-clone, mulai dari direktori `OpenAPI`.
+
+### 2. Buat konfigurasi lokal
+
+Buat token untuk klien gateway.
+
+```bash
+python -c 'import secrets; print(secrets.token_urlsafe(32))'
+```
+
+Tambahkan `.env.local` ke pengecualian Git lokal sebelum menyimpan kredensial.
+
+```bash
+printf '\n/.env.local\n' >> .git/info/exclude
+```
+
+Buat file `.env.local` di root repo. Ganti nilai contoh dengan token gateway yang baru dibuat dan kredensial TMDB milikmu.
+
+```bash
+SANXNN_APP_TOKENS='{"cineon":"ganti-dengan-token-gateway"}'
+TMDB_API_KEY='ganti-dengan-api-key-v3'
+TMDB_ACCESS_TOKEN=''
+REDIS_URL=''
+```
+
+Kutip tunggal di sekeliling JSON diperlukan saat file dimuat oleh Bash. Pilih `TMDB_API_KEY` atau `TMDB_ACCESS_TOKEN`. Jika keduanya diisi, gateway memakai access token. Redis opsional. Isi `REDIS_URL='redis://127.0.0.1:6379/0'` jika Redis lokal sudah berjalan.
+
+### 3. Jalankan Uvicorn
+
+Jalankan dari root repo pada terminal Bash dengan virtual environment aktif.
+
+```bash
+set -a
+source ./.env.local
+set +a
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+### 4. Coba gateway
+
+Buka [Swagger UI](http://127.0.0.1:8000/docs) dan pilih **Authorize**. Masukkan token gateway yang disimpan pada `SANXNN_APP_TOKENS`. Atau jalankan perintah ini di terminal lain.
+
+```bash
+curl --fail-with-body http://127.0.0.1:8000/health/ready
+read -rsp 'Token gateway: ' SANXNN_TOKEN; printf '\n'
+curl --fail-with-body -H "Authorization: Bearer ${SANXNN_TOKEN}" \
+  'http://127.0.0.1:8000/v1/search?q=interstellar&type=movie'
+unset SANXNN_TOKEN
+```
+
+Jika readiness mengembalikan `503`, cek apakah konfigurasi aplikasi dan TMDB sudah dimuat. Jika pencarian mengembalikan `401`, cek token gateway. Readiness memeriksa konfigurasi. Request pencarian menguji koneksi dan kredensial TMDB.
+
+Jalankan tes otomatis dengan `python -m unittest discover -s tests -v` dari virtual environment. Tes memakai respons simulasi dan dapat berjalan tanpa kredensial TMDB.
+
+## Menjalankan dengan Docker Compose
 
 1. Salin `.env.example` ke `.env`.
 2. Isi `TMDB_ACCESS_TOKEN` dengan API Read Access Token TMDB atau `TMDB_API_KEY` dengan API key v3. Jika keduanya diisi, gateway memakai Read Access Token. Ganti nilai token contoh di `SANXNN_APP_TOKENS` dengan token acak untuk setiap backend.
@@ -33,5 +101,3 @@ curl -H "Authorization: Bearer ${SANXNN_TOKEN}" \
 ```
 
 Compose mengikat gateway ke localhost pada port 8000. Di home server, arahkan reverse proxy HTTPS untuk `api.sanxnn.my.id` ke port tersebut.
-
-Untuk menjalankan uji lokal, gunakan Python 3.12 dan jalankan `python -m pip install -r requirements.txt`, lalu `python -m unittest discover -s tests -v`. Uji memakai respons upstream simulasi dan dapat berjalan tanpa kredensial.
