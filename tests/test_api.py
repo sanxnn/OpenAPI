@@ -96,6 +96,23 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.headers["Retry-After"], "10")
 
+    def test_openapi_error_schemas_match_runtime(self):
+        responses = self.client.get("/openapi.json").json()["paths"]["/v1/search"]["get"]["responses"]
+        for status in ("401", "404", "422", "503"):
+            schema = responses[status]["content"]["application/json"]["schema"]
+            self.assertEqual(schema["$ref"], "#/components/schemas/ErrorResponse")
+
+    def test_invalid_search_item_returns_gateway_error(self):
+        def upstream(request):
+            if request.url.path.endswith("/configuration"):
+                return httpx.Response(200, json={"images": {"secure_base_url": "https://image.example/"}})
+            return httpx.Response(200, json={"results": [None], "page": 1, "total_pages": 1})
+
+        self.mock_tmdb(upstream)
+        response = self.client.get("/v1/search?q=star", headers=self.headers)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["error"]["code"], "UPSTREAM_UNAVAILABLE")
+
     def test_invalid_upstream_payload_returns_gateway_error(self):
         self.mock_tmdb(lambda _: httpx.Response(200, json={}))
         response = self.client.get("/v1/movies/42", headers=self.headers)

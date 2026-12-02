@@ -85,7 +85,9 @@ async def fetch(request: Request, path: str, ttl: int, **params):
         try:
             cached = await state.redis.get(key)
             if cached is not None:
-                return json.loads(cached)
+                payload = json.loads(cached)
+                if isinstance(payload, dict):
+                    return payload
         except (RedisError, ValueError):
             pass
     headers = {}
@@ -156,8 +158,13 @@ def summary(item, media, base):
 async def listing(request, path, media, **params):
     data = await fetch(request, path, 300, **params)
     base = await image_base(request)
+    results = data["results"]
+    if not isinstance(results, list):
+        raise ValueError("Expected TMDB result list")
     items = []
-    for item in data["results"]:
+    for item in results:
+        if not isinstance(item, dict):
+            raise ValueError("Expected TMDB result object")
         actual_media = media or item.get("media_type")
         if actual_media in ("movie", "tv"):
             items.append(summary(item, actual_media, base))

@@ -12,13 +12,16 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from redis.asyncio import Redis
 
-from app.errors import APIError
+from app.errors import APIError, ErrorDetail, ErrorResponse
 from app.tmdb import router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    tokens = json.loads(os.getenv("SANXNN_APP_TOKENS", "{}"))
+    try:
+        tokens = json.loads(os.getenv("SANXNN_APP_TOKENS", "{}"))
+    except ValueError:
+        raise ValueError("SANXNN_APP_TOKENS must contain valid JSON") from None
     if not isinstance(tokens, dict) or any(
         not isinstance(token, str) or not token for token in tokens.values()
     ):
@@ -58,9 +61,12 @@ async def request_id(request: Request, call_next):
 
 @app.exception_handler(APIError)
 async def api_error(request: Request, error: APIError):
+    payload = ErrorResponse(
+        error=ErrorDetail(code=error.code, message=error.message),
+        request_id=request.state.request_id,
+    )
     return JSONResponse(
-        {"error": {"code": error.code, "message": error.message},
-         "request_id": request.state.request_id},
+        payload.model_dump(),
         status_code=error.status,
         headers=error.headers,
     )
@@ -98,4 +104,14 @@ async def ready(request: Request):
     )
 
 
-app.include_router(router, prefix="/v1", dependencies=[Depends(authenticate)])
+app.include_router(
+    router,
+    prefix="/v1",
+    dependencies=[Depends(authenticate)],
+    responses={
+        401: {"model": ErrorResponse, "description": "Invalid application token"},
+        404: {"model": ErrorResponse, "description": "Resource not found"},
+        422: {"model": ErrorResponse, "description": "Invalid request parameters"},
+        503: {"model": ErrorResponse, "description": "TMDB unavailable"},
+    },
+)

@@ -43,13 +43,13 @@ Buat token untuk klien gateway.
 python -c 'import secrets; print(secrets.token_urlsafe(32))'
 ```
 
-Tambahkan `.env.local` ke pengecualian Git lokal sebelum menyimpan kredensial.
+Salin template ke `.env` jika file itu belum ada.
 
 ```bash
-printf '\n/.env.local\n' >> .git/info/exclude
+test -f .env || cp .env.example .env
 ```
 
-Buat file `.env.local` di root repo. Ganti nilai contoh dengan token gateway yang baru dibuat dan kredensial TMDB milikmu.
+Edit `.env` di root repo. Untuk Linux lokal tanpa Redis, gunakan konfigurasi berikut.
 
 ```bash
 SANXNN_APP_TOKENS='{"cineon":"ganti-dengan-token-gateway"}'
@@ -58,7 +58,7 @@ TMDB_ACCESS_TOKEN=''
 REDIS_URL=''
 ```
 
-Kutip tunggal di sekeliling JSON diperlukan saat file dimuat oleh Bash. Pilih `TMDB_API_KEY` atau `TMDB_ACCESS_TOKEN`. Jika keduanya diisi, gateway memakai access token. Redis opsional. Isi `REDIS_URL='redis://127.0.0.1:6379/0'` jika Redis lokal sudah berjalan.
+Jika sudah punya `.env` dari versi sebelumnya, pastikan JSON pada `SANXNN_APP_TOKENS` dibungkus kutip tunggal agar Bash mempertahankan kutip di dalam JSON. Pilih salah satu kredensial TMDB. Jika keduanya diisi, gateway memakai access token. Isi `REDIS_URL='redis://127.0.0.1:6379/0'` jika Redis lokal sudah berjalan. Hostname `redis` pada template digunakan di jaringan Docker Compose. Git mengabaikan `.env`.
 
 ### 3. Jalankan Uvicorn
 
@@ -66,7 +66,7 @@ Jalankan dari root repo pada terminal Bash dengan virtual environment aktif.
 
 ```bash
 set -a
-source ./.env.local
+source ./.env
 set +a
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
@@ -89,7 +89,7 @@ Jalankan tes otomatis dengan `python -m unittest discover -s tests -v` dari virt
 
 ## Menjalankan dengan Docker Compose
 
-1. Salin `.env.example` ke `.env`.
+1. Salin `.env.example` ke `.env` jika belum ada. Gunakan `REDIS_URL=redis://redis:6379/0` untuk Redis yang disediakan Compose.
 2. Isi `TMDB_ACCESS_TOKEN` dengan API Read Access Token TMDB atau `TMDB_API_KEY` dengan API key v3. Jika keduanya diisi, gateway memakai Read Access Token. Ganti nilai token contoh di `SANXNN_APP_TOKENS` dengan token acak untuk setiap backend.
 3. Jalankan `docker compose up --build`.
 4. Buka `http://localhost:8000/docs` untuk kontrak OpenAPI. Untuk mencoba endpoint, masukkan token aplikasi lewat tombol **Authorize**.
