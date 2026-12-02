@@ -1,21 +1,20 @@
-# TRD v0.3 — OpenAPI Sanxnn
+# TRD v0.4 — OpenAPI Sanxnn
 
-Dokumen persyaratan teknis berdasarkan PRD v0.5. Rilis pertama mencakup metadata film dan serial TV melalui TMDB serta katalog dan playback drama melalui DramaBos. Gateway berjalan pada `https://api.sanxnn.my.id` di home server dan dikonsumsi oleh backend Cineon baru serta situs pribadi Sanxnn lainnya. Kontrak API dimiliki Sanxnn dan diterbitkan sebagai OpenAPI untuk `/v1`.
+Dokumen persyaratan teknis berdasarkan PRD v0.6. Rilis pertama mencakup metadata film dan serial TV melalui TMDB. Gateway berjalan pada `https://api.sanxnn.my.id` di home server dan dikonsumsi oleh backend Cineon baru serta situs pribadi Sanxnn lainnya. Kontrak API dimiliki Sanxnn dan diterbitkan sebagai OpenAPI untuk `/v1`.
 
 ## 1. Arsitektur
 
 ```text
 Browser → Backend situs → Reverse proxy HTTPS → FastAPI Sanxnn
                                                    ├─ Adapter TMDB
-                                                   ├─ Adapter DramaBos (rencana)
                                                    └─ Redis
 ```
 
-- **FastAPI dan Pydantic** untuk routing, validasi, skema respons, error, dan OpenAPI. Modul film, serial TV, dan drama mendefinisikan aturan produk. Adapter menerjemahkan parameter dan respons provider.
+- **FastAPI dan Pydantic** untuk routing, validasi, skema respons, error, dan OpenAPI. Klien TMDB menerjemahkan parameter dan respons upstream.
 - **httpx.AsyncClient** dipakai ulang selama aplikasi berjalan, dengan batas waktu dan koneksi per upstream.
-- **Redis** menyimpan cache metadata, status kesehatan, dan cooldown kuota lintas worker.
-- **Docker Compose, Uvicorn, dan reverse proxy** menyediakan deployment dan HTTPS. Backend situs yang berada dalam jaringan Docker yang sama dapat memakai alamat internal gateway dengan autentikasi yang sama. Satu proses terjadwal menjalankan health check agar probe tidak berlipat saat worker HTTP bertambah.
-- Browser menerima metadata dan referensi media dari backend situs. Untuk drama, player mengambil video dari sumber jika pemutaran langsung didukung dan diizinkan.
+- **Redis** menyimpan cache metadata yang dapat dipakai bersama oleh worker.
+- **Docker Compose, Uvicorn, dan reverse proxy** menyediakan deployment dan HTTPS. Backend situs yang berada dalam jaringan Docker yang sama dapat memakai alamat internal gateway dengan autentikasi yang sama.
+- Browser menerima metadata dan referensi media dari backend situs.
 
 ## 2. Kontrak API Sanxnn
 
@@ -29,14 +28,13 @@ Browser → Backend situs → Reverse proxy HTTPS → FastAPI Sanxnn
 | 401 | `UNAUTHORIZED` | Kredensial aplikasi hilang atau tidak valid |
 | 404 | `NOT_FOUND` | Judul atau episode tidak ditemukan |
 | 422 | `VALIDATION_ERROR` | Parameter, ID, atau katalog tidak valid |
-| 429 | `RATE_LIMITED` | Aplikasi mencapai batas request gateway |
-| 503 | `UPSTREAM_UNAVAILABLE` | Semua jalur yang sesuai sedang gagal atau cooldown |
+| 503 | `UPSTREAM_UNAVAILABLE` | TMDB tidak tersedia, respons tidak valid, atau membatasi request |
 
-Respons error memuat `error.code`, `error.message`, dan `request_id`. Sertakan `Retry-After` jika waktu coba ulang diketahui. Gateway menangani `429` upstream sebagai cooldown.
+Respons error memuat `error.code`, `error.message`, dan `request_id`. Sertakan `Retry-After` jika waktu coba ulang diketahui. Gateway menerjemahkan `429` TMDB menjadi `503` dan meneruskan `Retry-After` jika tersedia.
 
 ## 3. Integrasi TMDB
 
-Dokumentasi resmi TMDB API v3 menjadi rujukan adapter. Gunakan ID TMDB untuk film dan serial, serta sertakan `media_type` pada hasil gabungan. Simpan kredensial TMDB di gateway. Modul ini mencakup metadata serta referensi video seperti trailer. Playback film atau serial penuh berada di luar cakupan. [TMDB API v3](https://developer.themoviedb.org/reference/intro/getting-started)
+Dokumentasi resmi TMDB API v3 menjadi rujukan adapter. Gunakan ID TMDB untuk film dan serial, serta sertakan `media_type` pada hasil gabungan. Simpan kredensial TMDB di gateway. Modul ini mencakup metadata serta referensi video seperti trailer. [TMDB API v3](https://developer.themoviedb.org/reference/intro/getting-started)
 
 | Endpoint Sanxnn | Operasi adapter |
 |---|---|
@@ -50,27 +48,18 @@ Dokumentasi resmi TMDB API v3 menjadi rujukan adapter. Gunakan ID TMDB untuk fil
 
 Untuk `type=all`, adapter dapat memakai TMDB Multi Search dan menyaring hasil ke film serta serial. `has_next` mengikuti halaman upstream, sehingga halaman hasil bisa kosong sementara halaman berikutnya masih tersedia. Bentuk URL gambar dari konfigurasi TMDB. [Multi Search](https://developer.themoviedb.org/reference/search-multi) · [TV Season Details](https://developer.themoviedb.org/reference/tv-season-details) · [Panduan gambar TMDB](https://developer.themoviedb.org/docs/image-basics)
 
-## 4. Integrasi DramaBos
+## 4. Keandalan dan deployment
 
-Gunakan satu adapter dengan base URL dan autentikasi yang telah dikonfirmasi untuk akun DramaBos. Tetapkan daftar katalog yang diizinkan di gateway: `dramabox`, `shortmax`, `melolo`, dan `pinedrama`. Catat route, parameter, pagination, serta skema payload per operasi dan katalog. Gunakan pola APIShort `https://apishort.com/v1/{platform}/{path}` dan kirim kredensial melalui header `X-API-Key`. Verifikasi endpoint aktual dan akses akun pada empat katalog sebelum mengaktifkan adapter. [DramaBos](https://dramabos.live/) · [APIShort](https://apishort.com/)
+- Batas waktu request TMDB adalah 3 detik. TTL Redis adalah 5 menit untuk tren, katalog, dan pencarian, 30 menit untuk detail, musim, kredit, dan video, serta 24 jam untuk genre dan konfigurasi gambar.
+- `/health/live` menunjukkan bahwa proses berjalan. `/health/ready` memeriksa konfigurasi token aplikasi dan kredensial TMDB. Gunakan smoke test terpisah untuk memverifikasi konektivitas upstream.
+- Konfigurasikan `TMDB_ACCESS_TOKEN` atau `TMDB_API_KEY`. Jika keduanya tersedia, adapter memakai access token. Simpan nilai kredensial di lingkungan server dan redaksi dari log.
+- Jalankan FastAPI dan Redis melalui Docker Compose. Terminasikan HTTPS di reverse proxy.
 
-- Jika identitas upstream terbukti stabil, bentuk ID Sanxnn dari katalog dan ID upstream melalui encoding yang dapat dibalik. Episode harus terikat pada judulnya. Gunakan penyimpanan persisten jika hasil verifikasi menunjukkan perlunya pemetaan stabil. Pemetaan antar-API dan PostgreSQL khusus untuk pemetaan tersebut dihapus dari persyaratan v1.
-- Normalisasi katalog, detail, episode, dan playback ke model Pydantic milik Sanxnn. Pertahankan bentuk pagination yang sesuai kemampuan upstream. Kembalikan URL playback dengan `Cache-Control: private, no-store` dan masa berlaku jika tersedia.
-- Kontrak rute drama mengikuti PRD v0.5. Pemilihan di UI dilakukan pada katalog. Playback mengambil episode dari DramaBos.
-
-## 5. Keandalan dan deployment
-
-- Usulan awal: batas 3 detik per request upstream, probe setiap 60 detik, TTL 5 menit untuk katalog/pencarian, 30 menit untuk detail/episode, dan 24 jam untuk genre serta konfigurasi gambar TMDB. Kalibrasi setelah pengukuran dari home server.
-- Saat timeout, kegagalan upstream, atau cooldown DramaBos, kembalikan `503 UPSTREAM_UNAVAILABLE`. Hormati `Retry-After` dari upstream dan simpan cooldown bersama di Redis sesuai cakupan kuota. Pertahankan `429 RATE_LIMITED` untuk pembatasan request oleh gateway.
-- Pantau upstream per modul. Status DramaBos tidak menentukan kesiapan modul TMDB. Redaksi token, header autentikasi, dan URL playback bertanda tangan dari log.
-- Jalankan FastAPI dan Redis melalui Docker Compose. Terminasikan HTTPS di reverse proxy. Simpan konfigurasi deployment dan kredensial di lingkungan server.
-
-## 6. Pengujian
+## 5. Pengujian
 
 | Uji | Syarat lulus |
 |---|---|
-| Kontrak | Autentikasi, validasi, pagination, dan error sesuai OpenAPI |
-| TMDB | Seluruh operasi metadata film dan serial lulus smoke test |
-| DramaBos | Keempat katalog lulus uji operasi dan playback di browser |
-| Gangguan | Timeout, `5xx`, dan `429` menghasilkan error yang sesuai, sementara TMDB tetap berfungsi |
-| Deployment | HTTPS, health check, serta log tervalidasi pada domain target |
+| Kontrak | Autentikasi, validasi, pagination, serta respons sukses dan error sesuai kontrak Sanxnn |
+| TMDB | Seluruh 13 rute metadata film dan serial lulus smoke test |
+| Gangguan | Timeout, payload invalid, `5xx`, dan `429` diterjemahkan menjadi error gateway yang sesuai |
+| Deployment | HTTPS, OpenAPI, serta endpoint kesehatan tervalidasi pada domain target |

@@ -9,23 +9,20 @@
 ## API Routes
 
 - Gunakan `/v1`, autentikasi per aplikasi, timestamp UTC, serta `items`, `page`, dan `has_next` pada daftar.
-- Pertahankan format `error.code`, `error.message`, dan `request_id`. Gunakan `429` untuk pembatasan gateway, dan `503` ketika upstream gagal atau sedang cooldown.
+- Pertahankan format `error.code`, `error.message`, dan `request_id`. Gunakan `503` saat TMDB gagal atau membatasi request.
 - Batas awal yang diusulkan ialah 3 detik per request upstream. Hormati `Retry-After` upstream.
-- Hindari log rahasia, header autentikasi, dan URL playback bertanda tangan.
+- Hindari log rahasia, header autentikasi,.
 
 ## Data and Storage
 
-- Simpan hasil tervalidasi di cache. TTL awal mengikuti TRD. Playback memakai `private, no-store`.
-- Jaga health check dan cooldown sesuai cakupan operasi atau kuota yang terdampak.
+- Simpan hasil tervalidasi di cache. TTL mengikuti TRD.
+- Jaga cache opsional agar gangguan Redis tidak menghentikan request TMDB.
 
 ## File Organization
 
-Susunan berikut diusulkan untuk implementasi awal.
-
-| Direktori | Isi |
+| Lokasi | Isi |
 |---|---|
-| `app/api/` | Router, dependensi autentikasi, dan error HTTP |
-| `app/services/` | Aturan katalog, pencarian, dan routing playback |
-| `app/adapters/` | Klien TMDB dan DramaBos |
-| `app/storage/` | Akses Redis |
-| `tests/` | Uji kontrak, adapter, routing, dan isolasi kegagalan |
+| `app/main.py` | Lifecycle, autentikasi, error HTTP, dan endpoint kesehatan |
+| `app/tmdb.py` | Rute film dan TV, normalisasi respons, serta cache |
+| `app/errors.py` | Tipe error API |
+| `tests/` | Uji kontrak gateway dan integrasi dengan fixture TMDB |

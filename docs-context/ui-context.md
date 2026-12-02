@@ -1,15 +1,9 @@
 # UI Context — OpenAPI Sanxnn
 
-## Scope
+## Integrasi klien
 
-OpenAPI Sanxnn adalah layanan backend. Desain UI, tema, token warna, tipografi, radius, pustaka komponen, dan ikon ditentukan di proyek frontend masing-masing. OpenAPI Sanxnn menjadi rujukan integrasi.
-
-## Client Integration
-
-- Situs drama menampilkan pilihan katalog Melolo, DramaBox, ShortMax, dan PineDrama. Alur pengguna adalah katalog → judul → episode.
-- Tangani judul atau episode yang tidak ditemukan dan gangguan sementara sebagai kondisi UI yang berbeda. Untuk `503`, sediakan opsi coba lagi dan pertimbangkan `Retry-After` jika ada.
-- Gunakan URL poster dan backdrop dari respons Sanxnn. Browser berkomunikasi dengan backend situs. Kredensial gateway dan upstream tetap di server.
-
-## Validation
-
-Uji alur katalog hingga playback melalui klien web pengujian untuk setiap katalog, serta tampilkan status gangguan ketika DramaBos tidak tersedia.
+- Frontend Cineon dapat menampilkan tren, pencarian, detail film dan serial, serta daftar musim dan episode melalui backend situs.
+- Gunakan URL poster dan backdrop yang disediakan gateway. Field gambar atau metadata opsional dapat bernilai `null`.
+- Dalam pencarian gabungan, gunakan pasangan `media_type` dan `id` untuk memilih rute detail. Jika `has_next` benar, frontend dapat melanjutkan pagination walaupun halaman saat ini kosong.
+- Tangani kondisi validasi, konten tidak ditemukan, dan gangguan sementara. Jika tersedia, gunakan `Retry-After` untuk mengatur percobaan ulang.
+- Simpan kredensial aplikasi dan TMDB di server. Rujuk skema OpenAPI Sanxnn untuk kontrak data.

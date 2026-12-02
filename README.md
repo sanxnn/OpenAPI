@@ -5,8 +5,7 @@ Gateway terpusat berbasis FastAPI untuk backend Cineon baru dan situs web pribad
 ## Cakupan rilis pertama
 
 - **Film dan serial TV** — metadata dari TMDB API v3, termasuk katalog, pencarian, detail, musim, episode, dan referensi trailer.
-- **Drama** — katalog dan playback DramaBox, ShortMax, Melolo, dan PineDrama melalui satu upstream, DramaBos, menggunakan endpoint APIShort. [DramaBos](https://dramabos.live/) · [APIShort](https://apishort.com/)
-- **Operasional** — autentikasi antarserver, health check upstream, cache dan cooldown melalui Redis, serta deployment Docker Compose di home server.
+- **Operasional** — autentikasi antarserver, endpoint kesehatan, cache metadata melalui Redis, dan deployment Docker Compose di home server.
 
 ## Dokumentasi
 
@@ -36,5 +35,3 @@ curl -H "Authorization: Bearer ${SANXNN_TOKEN}" \
 Compose mengikat gateway ke localhost pada port 8000. Di home server, arahkan reverse proxy HTTPS untuk `api.sanxnn.my.id` ke port tersebut.
 
 Untuk menjalankan uji lokal, gunakan Python 3.12 dan jalankan `python -m pip install -r requirements.txt`, lalu `python -m unittest discover -s tests -v`. Uji memakai respons upstream simulasi dan dapat berjalan tanpa kredensial.
-
-Modul film dan TV sudah memiliki rute API. Integrasi DramaBos, health worker upstream, rate limiting per aplikasi, dan verifikasi produksi masih tercatat sebagai pekerjaan lanjutan pada [progress tracker](docs-context/progress-tracker.md).
