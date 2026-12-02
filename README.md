@@ -5,8 +5,8 @@ Gateway terpusat berbasis FastAPI untuk backend Cineon baru dan situs web pribad
 ## Cakupan rilis pertama
 
 - **Film dan serial TV** — metadata dari TMDB API v3, termasuk katalog, pencarian, detail, musim, episode, dan referensi trailer.
-- **Drama** — katalog dan playback Melolo, DramaBox, ReelShort, dan PineDrama. Sansekai diprioritaskan. Anichin menjadi alternatif untuk katalog dan episode yang cocok. PineDrama memakai Sansekai selama dukungan Anichin belum terverifikasi.
-- **Operasional** — autentikasi antarserver, health check upstream, cache dan cooldown melalui Redis, pemetaan episode di PostgreSQL, serta deployment Docker Compose di home server.
+- **Drama** — katalog dan playback DramaBox, ReelShort, Melolo, dan PineDrama melalui satu upstream, DramaBos. [DramaBos](https://dramabos.live/) · [APIShort](https://apishort.com/)
+- **Operasional** — autentikasi antarserver, health check upstream, cache dan cooldown melalui Redis, serta deployment Docker Compose di home server.
 
 ## Dokumentasi
 
@@ -37,4 +37,4 @@ Compose mengikat gateway ke localhost pada port 8000. Di home server, arahkan re
 
 Untuk menjalankan uji lokal, gunakan Python 3.12 dan jalankan `python -m pip install -r requirements.txt`, lalu `python -m unittest discover -s tests -v`. Uji memakai respons upstream simulasi dan dapat berjalan tanpa kredensial.
 
-Modul film dan TV sudah memiliki rute API. Implementasi drama, health worker upstream, rate limiting per aplikasi, dan verifikasi produksi masih tercatat sebagai pekerjaan lanjutan pada [progress tracker](docs-context/progress-tracker.md).
+Modul film dan TV sudah memiliki rute API. Integrasi DramaBos, health worker upstream, rate limiting per aplikasi, dan verifikasi produksi masih tercatat sebagai pekerjaan lanjutan pada [progress tracker](docs-context/progress-tracker.md).

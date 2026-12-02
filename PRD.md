@@ -1,11 +1,11 @@
-# PRD v0.3 — OpenAPI Sanxnn
+# PRD v0.4 — OpenAPI Sanxnn
 
 | Atribut | Keputusan |
 |---|---|
 | Domain | `https://api.sanxnn.my.id` |
 | Pengguna API | Backend Cineon baru dan situs web pribadi Sanxnn lainnya |
 | Deployment | FastAPI di home server Sanxnn |
-| Rilis pertama | Metadata film dan serial TV via TMDB, serta katalog dan playback drama via Sansekai dan Anichin |
+| Rilis pertama | Metadata film dan serial TV via TMDB, serta katalog dan playback drama via DramaBos |
 | Dokumentasi kontrak | OpenAPI Sanxnn untuk endpoint `/v1` |
 
 ## 1. Tujuan produk
@@ -32,56 +32,28 @@ Cineon akan dibangun ulang, termasuk frontend dan UI. Kontrak Sanxnn dirancang u
 
 ## 3. Modul streaming drama
 
-Pengguna memilih katalog, judul, dan episode. Gateway memilih API upstream berdasarkan dukungan katalog, ketersediaan episode, kesehatan, dan cooldown kuota.
+DramaBos adalah satu-satunya upstream drama. V1 menargetkan empat katalog yang didaftarkan oleh DramaBos: DramaBox, ReelShort, Melolo, dan PineDrama. Pengguna memilih katalog, judul, dan episode. Gateway menerjemahkan permintaan ke DramaBos dan mengembalikan metadata atau referensi playback melalui kontrak Sanxnn. DramaBos menautkan APIShort dari halaman paketnya. APIShort dicatat sebagai referensi akses dan memiliki base URL yang didokumentasikan sendiri. Konfigurasi runtime v1 menargetkan satu integrasi DramaBos. [DramaBos](https://dramabos.live/) · [APIShort](https://apishort.com/)
 
-| Katalog | API default | API cadangan |
-|---|---|---|
-| Melolo | Sansekai | Anichin jika episode yang sama tersedia |
-| DramaBox | Sansekai | Anichin jika episode yang sama tersedia |
-| ReelShort | Sansekai | Anichin jika episode yang sama tersedia |
-| PineDrama | Sansekai | Jalur tunggal selama dukungan Anichin belum terverifikasi |
-
-Dukungan katalog pada dokumentasi menjadi dasar matriks. Kecocokan episode dan pemutaran langsung di browser diverifikasi sebelum setiap jalur diaktifkan. [Dokumentasi Sansekai](https://api.sansekai.my.id/) · [Dokumentasi Anichin](https://api.anichin.bio/docs)
-
-### Routing dan playback
-
-1. Mode Otomatis memprioritaskan Sansekai ketika jalurnya sehat, kuota tersedia, dan episode cocok. Anichin dipakai jika Sansekai tidak memenuhi syarat dan episode yang sama tersedia di Anichin.
-2. Setelah timeout, `5xx`, atau `429` dari Sansekai, gateway mencoba Anichin maksimal sekali dalam batas waktu request. Hormati `Retry-After` jika tersedia dan catat cooldown sesuai cakupan kuota. Jika Sansekai gagal pada PineDrama, kembalikan status gangguan.
-3. Frontend dapat menawarkan pilihan sumber manual ketika episode tersedia melalui beberapa jalur. Gateway menghormati pilihan manual dan frontend dapat menawarkan sumber lain jika pilihan itu gagal.
-4. Respons playback menyertakan URL, sumber aktual, dan masa berlaku jika diketahui. Player mengambil video langsung ketika provider mendukung dan mengizinkannya. Jika URL gagal di player, frontend dapat meminta sumber alternatif.
-5. Gunakan ID drama dan episode Sanxnn yang stabil. Pemetaan lintas API boleh diverifikasi manual pada v1. Cocokkan versi konten dan urutan episode sebelum mengaktifkan failover. Judul yang sama di katalog berbeda memiliki entri masing-masing.
-
-Kebijakan v1 memakai prioritas Sansekai dan failover. Pembagian trafik berbobot berada di luar cakupan v1.
-
-### Endpoint drama
-
-| Endpoint | Fungsi |
+| Endpoint Sanxnn yang direncanakan | Fungsi |
 |---|---|
-| `GET /v1/dramas?catalog=melolo&q=…` | Jelajahi atau cari dalam satu katalog. |
-| `GET /v1/dramas/{drama_id}` | Ambil detail judul. |
-| `GET /v1/dramas/{drama_id}/episodes` | Ambil daftar episode. |
-| `GET /v1/dramas/{drama_id}/episodes/{episode_id}/sources` | Ambil sumber yang tersedia dan sumber default. |
-| `GET /v1/dramas/{drama_id}/episodes/{episode_id}/playback` | Ambil URL playback. Parameter opsional `source=sansekai` atau `source=anichin` memilih jalur manual. |
+| `GET /v1/dramas?catalog=melolo&q=…` | Jelajahi atau cari dalam katalog yang dipilih |
+| `GET /v1/dramas/{drama_id}` | Ambil detail judul |
+| `GET /v1/dramas/{drama_id}/episodes` | Ambil daftar episode |
+| `GET /v1/dramas/{drama_id}/episodes/{episode_id}/playback` | Ambil referensi playback untuk episode |
+
+Playback menggunakan URL dari DramaBos jika format, izin penggunaan, dan kompatibilitas browser telah diverifikasi. Saat DramaBos mengalami gangguan atau kuota habis, kembalikan status sementara yang dapat ditangani klien. Hormati `Retry-After` jika tersedia. Modul TMDB tetap dapat beroperasi saat DramaBos terganggu.
 
 ## 4. Arsitektur dan operasi
 
-- **FastAPI dan Pydantic** untuk validasi, kontrak `/v1`, dan OpenAPI. **httpx** untuk adapter TMDB, Sansekai, dan Anichin dengan koneksi yang dipakai ulang, timeout, dan batas konkurensi.
-- **PostgreSQL** untuk ID dan pemetaan judul serta episode. **Redis** untuk cache metadata dan katalog, status kesehatan, dan cooldown antarworker.
-- **Docker Compose, Uvicorn, dan reverse proxy HTTPS** untuk deployment di home server. Backend situs memakai kredensial server-to-server per aplikasi. Rahasia upstream dan URL playback bertanda tangan disamarkan dari log.
-- **`/health/live` dan `/health/ready`** memantau proses dan kesiapan gateway. Untuk upstream, gabungkan pemeriksaan ringan dan hasil request aktual. Catat latensi, error, `429`, dan failover per upstream dan katalog bila memungkinkan.
-- **Error API** memakai kode stabil untuk input invalid, konten yang tidak ditemukan, sumber manual yang tidak tersedia, dan gangguan sementara pada semua sumber yang cocok. Gunakan `503` untuk kondisi terakhir.
+FastAPI dan Pydantic menyediakan kontrak `/v1`. Adapter TMDB dan DramaBos menggunakan httpx. Redis mendukung cache metadata dan koordinasi cooldown. Docker Compose menjalankan gateway di home server dengan HTTPS melalui reverse proxy. Backend situs memakai kredensial per aplikasi. Pantau kesehatan, latensi, error, dan kuota upstream.
 
 ## 5. Kriteria penerimaan rilis pertama
 
-1. Klien pengujian dapat mengambil tren, menjelajahi katalog, mencari, membuka detail, dan membaca musim serta episode melalui Sanxnn. Respons, pagination, dan error mengikuti OpenAPI.
-2. Melolo, DramaBox, ReelShort, dan PineDrama masing-masing lulus uji katalog, detail, episode, dan playback di browser.
-3. Untuk Melolo, DramaBox, dan ReelShort, minimal satu episode yang sama per katalog dapat diputar lewat kedua API. Uji prioritas Sansekai, pilihan manual, failover saat timeout, `5xx`, atau `429`, dan pemulihan prioritas saat Sansekai sehat.
-4. PineDrama memakai Sansekai. Jika Sansekai gagal, gateway mengembalikan status gangguan tanpa mencoba Anichin.
-5. Gangguan provider drama tidak mengganggu endpoint film dan TV selama TMDB tersedia.
-6. HTTPS, autentikasi, OpenAPI, health check, dan pencatatan failover berfungsi di `api.sanxnn.my.id`.
+1. Klien pengujian dapat menggunakan seluruh fitur metadata film dan serial yang tercantum dalam PRD.
+2. Keempat katalog drama lulus uji katalog, pencarian, detail, episode, dan playback melalui DramaBos.
+3. Timeout, `5xx`, dan `429` DramaBos menghasilkan respons sementara yang sesuai. Gangguan drama terisolasi dari modul TMDB.
+4. HTTPS, autentikasi, OpenAPI, health check, dan log berfungsi di `api.sanxnn.my.id`.
 
 ## 6. Verifikasi sebelum rilis
 
-- Konfirmasi akses dan kuota Anichin serta batas kuota Sansekai.
-- Uji katalog, pencocokan episode, kompatibilitas player, masa berlaku URL, dan izin pemutaran untuk setiap jalur yang diaktifkan.
-- Ukur latensi upstream dari home server untuk menetapkan timeout, interval health check, dan TTL cache.
+Konfirmasi base URL aktif, kredensial dan kuota paket, dukungan operasi per katalog, bentuk respons, masa berlaku URL, dan izin playback di situs. Ukur latensi dan perilaku health check dari home server.

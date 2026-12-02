@@ -6,7 +6,7 @@ Gunakan PRD untuk ruang lingkup produk dan TRD untuk kontrak, penyimpanan, serta
 
 ## Scoping Rules
 
-- Pisahkan fondasi gateway, integrasi TMDB, pemetaan drama, routing playback, serta deployment.
+- Pisahkan fondasi gateway, integrasi TMDB, adapter DramaBos, playback, serta deployment.
 - Pisahkan perubahan kontrak dari penyesuaian adapter jika dapat diverifikasi sendiri.
 - Catat kebutuhan yang belum jelas dan dampaknya di `progress-tracker.md`. Lanjutkan pekerjaan yang tidak bergantung pada jawaban tersebut.
 
@@ -22,5 +22,5 @@ Perbarui konteks terkait saat kontrak, batas modul, penyimpanan, atau cakupan im
 
 1. Verifikasi unit melalui entry point normal dan uji Python yang relevan.
 2. Untuk perubahan endpoint, periksa kontrak OpenAPI dan respons error.
-3. Untuk perubahan routing drama, verifikasi prioritas, failover, dan jalur tunggal PineDrama sesuai cakupan perubahan.
+3. Untuk perubahan routing drama, verifikasi pemilihan katalog yang valid, penanganan gangguan, dan isolasi TMDB sesuai cakupan perubahan.
 4. Perbarui tracker dengan hasil aktual serta verifikasi yang masih tertunda.

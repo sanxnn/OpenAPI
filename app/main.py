@@ -12,9 +12,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from redis.asyncio import Redis
 
-from app.anichin import AnichinClient
 from app.errors import APIError
-from app.sansekai import SansekaiClient
 from app.tmdb import router
 
 
@@ -37,18 +35,8 @@ async def lifespan(app: FastAPI):
         base_url="https://api.themoviedb.org/3/",
         timeout=3.0,
         limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
-    ) as client, httpx.AsyncClient(
-        base_url="https://api.anichin.bio/",
-        timeout=3.0,
-        limits=httpx.Limits(max_connections=10, max_keepalive_connections=5),
-    ) as anichin_http, httpx.AsyncClient(
-        base_url="https://api.sansekai.my.id/api/",
-        timeout=3.0,
-        limits=httpx.Limits(max_connections=10, max_keepalive_connections=5),
-    ) as sansekai_http:
+    ) as client:
         app.state.tmdb = client
-        app.state.anichin = AnichinClient(anichin_http, os.getenv("ANICHIN_API_KEY", ""))
-        app.state.sansekai = SansekaiClient(sansekai_http, os.getenv("SANSEKAI_API_KEY", ""))
         try:
             yield
         finally:
