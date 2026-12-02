@@ -33,6 +33,13 @@ class GatewayTests(unittest.TestCase):
             app.state.tmdb = original
             self.client.portal.call(mock.aclose)
 
+    def test_root_redirects_to_swagger_ui(self):
+        response = self.client.get("/", follow_redirects=False)
+        self.assertEqual(response.status_code, 307)
+        self.assertEqual(response.headers["location"], "/docs")
+        self.assertEqual(self.client.get("/").status_code, 200)
+        self.assertNotIn("/", app.openapi()["paths"])
+
     def test_health_auth_and_input_validation(self):
         self.assertEqual(self.client.get("/health/ready").status_code, 200)
         response = self.client.get("/v1/movies")

@@ -73,7 +73,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 ### 4. Coba gateway
 
-Buka [Swagger UI](http://127.0.0.1:8000/docs) dan pilih **Authorize**. Masukkan token gateway yang disimpan pada `SANXNN_APP_TOKENS`. Atau jalankan perintah ini di terminal lain.
+Buka [alamat gateway](http://127.0.0.1:8000/). Browser akan diarahkan ke Swagger UI di `/docs`. Pilih **Authorize**. Masukkan token gateway yang disimpan pada `SANXNN_APP_TOKENS`. Atau jalankan perintah ini di terminal lain.
 
 ```bash
 curl --fail-with-body http://127.0.0.1:8000/health/ready

@@ -8,7 +8,7 @@ from uuid import uuid4
 import httpx
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from redis.asyncio import Redis
 
@@ -87,6 +87,11 @@ async def authenticate(
     ):
         return
     raise APIError(401, "UNAUTHORIZED", "Invalid application token", {"WWW-Authenticate": "Bearer"})
+
+
+@app.get("/", include_in_schema=False)
+async def root(request: Request):
+    return RedirectResponse(request.url_for("swagger_ui_html").path)
 
 
 @app.get("/health/live")
