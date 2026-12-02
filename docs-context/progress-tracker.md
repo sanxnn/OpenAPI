@@ -47,3 +47,11 @@ Gunakan dokumentasi resmi TMDB API v3 sebagai rujukan adapter TMDB. Cineon baru 
 - Adapter transport mendukung `foryou?page=…`, `search?query=…`, `detail?id=…`, dan `episode?id=…&ep=…` pada Melolo, DramaBox, dan ReelShort.
 - Adapter mengirim User-Agent sesuai contoh integrasi. Uji langsung `foryou?page=1` untuk DramaBox dan ReelShort mengembalikan HTTP 401 dengan pesan `invalid or expired API key`. Format respons sukses dan playback masih perlu diverifikasi dengan key aktif. Rute publik drama menunggu normalisasi payload dan pemetaan ID.
 - Contoh respons DramaBox `foryou` memverifikasi normalisasi katalog dari `items` dan `hasMore`. Struktur respons sukses ReelShort serta respons detail dan episode masih perlu dikonfirmasi.
+
+### Status adapter Sansekai
+
+- Adapter internal mendukung katalog, pencarian, detail, dan request playback untuk DramaBox, ReelShort, Melolo, dan PineDrama.
+- Pengecekan langsung memperoleh HTTP 200 untuk feed DramaBox dan PineDrama serta detail DramaBox, ReelShort, dan PineDrama. Feed Melolo dan ReelShort mengembalikan HTTP 429.
+- Playback memerlukan `SANSEKAI_API_KEY` milik Sansekai. Path dan parameter diuji dengan simulasi. Normalisasi payload, pemetaan, rute publik, dan failover lintas sumber masih menunggu implementasi dan verifikasi.
+
+[Dokumentasi Sansekai](https://api.sansekai.my.id/)
