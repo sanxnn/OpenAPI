@@ -1,4 +1,4 @@
-# PRD v0.4 — OpenAPI Sanxnn
+# PRD v0.5 — OpenAPI Sanxnn
 
 | Atribut | Keputusan |
 |---|---|
@@ -32,7 +32,7 @@ Cineon akan dibangun ulang, termasuk frontend dan UI. Kontrak Sanxnn dirancang u
 
 ## 3. Modul streaming drama
 
-DramaBos adalah satu-satunya upstream drama. V1 menargetkan empat katalog yang didaftarkan oleh DramaBos: DramaBox, ReelShort, Melolo, dan PineDrama. Pengguna memilih katalog, judul, dan episode. Gateway menerjemahkan permintaan ke DramaBos dan mengembalikan metadata atau referensi playback melalui kontrak Sanxnn. DramaBos menautkan APIShort dari halaman paketnya. APIShort dicatat sebagai referensi akses dan memiliki base URL yang didokumentasikan sendiri. Konfigurasi runtime v1 menargetkan satu integrasi DramaBos. [DramaBos](https://dramabos.live/) · [APIShort](https://apishort.com/)
+DramaBos adalah satu-satunya upstream drama. V1 menargetkan empat katalog yang didaftarkan oleh DramaBos: DramaBox, ShortMax, Melolo, dan PineDrama. Pengguna memilih katalog, judul, dan episode. Gateway menerjemahkan permintaan ke DramaBos dan mengembalikan metadata atau referensi playback melalui kontrak Sanxnn. Dokumentasi integrasi DramaBos mengacu pada APIShort, dengan satu jalur API melalui `https://apishort.com/v1/{platform}/{path}`. [DramaBos](https://dramabos.live/) · [APIShort](https://apishort.com/)
 
 | Endpoint Sanxnn yang direncanakan | Fungsi |
 |---|---|

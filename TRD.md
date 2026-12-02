@@ -1,6 +1,6 @@
-# TRD v0.2 — OpenAPI Sanxnn
+# TRD v0.3 — OpenAPI Sanxnn
 
-Dokumen persyaratan teknis berdasarkan PRD v0.4. Rilis pertama mencakup metadata film dan serial TV melalui TMDB serta katalog dan playback drama melalui DramaBos. Gateway berjalan pada `https://api.sanxnn.my.id` di home server dan dikonsumsi oleh backend Cineon baru serta situs pribadi Sanxnn lainnya. Kontrak API dimiliki Sanxnn dan diterbitkan sebagai OpenAPI untuk `/v1`.
+Dokumen persyaratan teknis berdasarkan PRD v0.5. Rilis pertama mencakup metadata film dan serial TV melalui TMDB serta katalog dan playback drama melalui DramaBos. Gateway berjalan pada `https://api.sanxnn.my.id` di home server dan dikonsumsi oleh backend Cineon baru serta situs pribadi Sanxnn lainnya. Kontrak API dimiliki Sanxnn dan diterbitkan sebagai OpenAPI untuk `/v1`.
 
 ## 1. Arsitektur
 
@@ -52,11 +52,11 @@ Untuk `type=all`, adapter dapat memakai TMDB Multi Search dan menyaring hasil ke
 
 ## 4. Integrasi DramaBos
 
-Gunakan satu adapter dengan base URL dan autentikasi yang telah dikonfirmasi untuk akun DramaBos. Tetapkan daftar katalog yang diizinkan di gateway: `dramabox`, `reelshort`, `melolo`, dan `pinedrama`. Catat route, parameter, pagination, serta skema payload per operasi dan katalog. Halaman publik DramaBos menampilkan pola endpoint, sedangkan APIShort mendokumentasikan prefix dan aksesnya sendiri. Konfirmasi URL operasional dengan penyedia sebelum memasukkannya ke konfigurasi. [DramaBos](https://dramabos.live/) · [APIShort](https://apishort.com/)
+Gunakan satu adapter dengan base URL dan autentikasi yang telah dikonfirmasi untuk akun DramaBos. Tetapkan daftar katalog yang diizinkan di gateway: `dramabox`, `shortmax`, `melolo`, dan `pinedrama`. Catat route, parameter, pagination, serta skema payload per operasi dan katalog. Gunakan pola APIShort `https://apishort.com/v1/{platform}/{path}` dan kirim kredensial melalui header `X-API-Key`. Verifikasi endpoint aktual dan akses akun pada empat katalog sebelum mengaktifkan adapter. [DramaBos](https://dramabos.live/) · [APIShort](https://apishort.com/)
 
 - Jika identitas upstream terbukti stabil, bentuk ID Sanxnn dari katalog dan ID upstream melalui encoding yang dapat dibalik. Episode harus terikat pada judulnya. Gunakan penyimpanan persisten jika hasil verifikasi menunjukkan perlunya pemetaan stabil. Pemetaan antar-API dan PostgreSQL khusus untuk pemetaan tersebut dihapus dari persyaratan v1.
 - Normalisasi katalog, detail, episode, dan playback ke model Pydantic milik Sanxnn. Pertahankan bentuk pagination yang sesuai kemampuan upstream. Kembalikan URL playback dengan `Cache-Control: private, no-store` dan masa berlaku jika tersedia.
-- Kontrak rute drama mengikuti PRD v0.4. Pemilihan di UI dilakukan pada katalog. Playback mengambil episode dari DramaBos.
+- Kontrak rute drama mengikuti PRD v0.5. Pemilihan di UI dilakukan pada katalog. Playback mengambil episode dari DramaBos.
 
 ## 5. Keandalan dan deployment
 

@@ -2,12 +2,12 @@
 
 ## Overview
 
-Sanxnn menyediakan kontrak REST JSON `/v1` pada `https://api.sanxnn.my.id` untuk backend Cineon baru dan situs pribadi Sanxnn. FastAPI mengelola kredensial, menerjemahkan respons upstream, dan mengambil referensi playback drama dari DramaBos. PRD v0.4 (`PRD.md`) dan `TRD.md` v0.2 menjadi acuan produk dan teknis.
+Sanxnn menyediakan kontrak REST JSON `/v1` pada `https://api.sanxnn.my.id` untuk backend Cineon baru dan situs pribadi Sanxnn. FastAPI mengelola kredensial, menerjemahkan respons upstream, dan mengambil referensi playback drama dari DramaBos. PRD v0.5 (`PRD.md`) dan `TRD.md` v0.2 menjadi acuan produk dan teknis.
 
 ## Goals
 
 1. Sediakan metadata film dan TV berdasarkan dokumentasi resmi TMDB API v3.
-2. Sediakan katalog dan playback Melolo, DramaBox, ReelShort, serta PineDrama melalui kontrak yang sama.
+2. Sediakan katalog dan playback Melolo, DramaBox, ShortMax, serta PineDrama melalui kontrak yang sama.
 3. Rilis kedua modul di home server dengan HTTPS, autentikasi per aplikasi, dan OpenAPI.
 
 ## Core User Flow

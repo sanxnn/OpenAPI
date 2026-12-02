@@ -5,7 +5,7 @@ Gateway terpusat berbasis FastAPI untuk backend Cineon baru dan situs web pribad
 ## Cakupan rilis pertama
 
 - **Film dan serial TV** — metadata dari TMDB API v3, termasuk katalog, pencarian, detail, musim, episode, dan referensi trailer.
-- **Drama** — katalog dan playback DramaBox, ReelShort, Melolo, dan PineDrama melalui satu upstream, DramaBos. [DramaBos](https://dramabos.live/) · [APIShort](https://apishort.com/)
+- **Drama** — katalog dan playback DramaBox, ShortMax, Melolo, dan PineDrama melalui satu upstream, DramaBos, menggunakan endpoint APIShort. [DramaBos](https://dramabos.live/) · [APIShort](https://apishort.com/)
 - **Operasional** — autentikasi antarserver, health check upstream, cache dan cooldown melalui Redis, serta deployment Docker Compose di home server.
 
 ## Dokumentasi
