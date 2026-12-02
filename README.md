@@ -23,7 +23,7 @@ Fondasi FastAPI dan kontrak metadata TMDB tersedia. Progres implementasi dan ver
 ## Menjalankan gateway
 
 1. Salin `.env.example` ke `.env`.
-2. Isi `TMDB_ACCESS_TOKEN` dengan API Read Access Token TMDB. Ganti nilai token contoh di `SANXNN_APP_TOKENS` dengan token acak untuk setiap backend.
+2. Isi `TMDB_ACCESS_TOKEN` dengan API Read Access Token TMDB atau `TMDB_API_KEY` dengan API key v3. Jika keduanya diisi, gateway memakai Read Access Token. Ganti nilai token contoh di `SANXNN_APP_TOKENS` dengan token acak untuk setiap backend.
 3. Jalankan `docker compose up --build`.
 4. Buka `http://localhost:8000/docs` untuk kontrak OpenAPI. Untuk mencoba endpoint, masukkan token aplikasi lewat tombol **Authorize**.
 

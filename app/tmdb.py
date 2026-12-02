@@ -78,7 +78,7 @@ class Video(BaseModel):
 
 async def fetch(request: Request, path: str, ttl: int, **params):
     state = request.app.state
-    if not state.tmdb_token:
+    if not (state.tmdb_token or state.tmdb_api_key):
         raise APIError(503, "UPSTREAM_UNAVAILABLE", "TMDB is not configured")
     key = f"v1:tmdb:{path}:{json.dumps(params, sort_keys=True)}"
     if state.redis is not None:
@@ -88,10 +88,15 @@ async def fetch(request: Request, path: str, ttl: int, **params):
                 return json.loads(cached)
         except (RedisError, ValueError):
             pass
+    headers = {}
+    if state.tmdb_token:
+        headers["Authorization"] = f"Bearer {state.tmdb_token}"
+    else:
+        params = {**params, "api_key": state.tmdb_api_key}
     try:
         async with asyncio.timeout(3):
             response = await state.tmdb.get(
-                path, params=params, headers={"Authorization": f"Bearer {state.tmdb_token}"}
+                path, params=params, headers=headers
             )
         if response.status_code == 404:
             raise APIError(404, "NOT_FOUND", "Resource not found")
@@ -103,8 +108,8 @@ async def fetch(request: Request, path: str, ttl: int, **params):
         data = response.json()
         if not isinstance(data, dict):
             raise ValueError("Expected upstream JSON object")
-    except (httpx.HTTPError, TimeoutError, ValueError) as exc:
-        raise APIError(503, "UPSTREAM_UNAVAILABLE", "TMDB request failed") from exc
+    except (httpx.HTTPError, TimeoutError, ValueError):
+        raise APIError(503, "UPSTREAM_UNAVAILABLE", "TMDB request failed") from None
     # Cache only after the operation validates the upstream payload.
     request.state.cache_writes.append((key, ttl, data))
     return data

@@ -16,11 +16,11 @@ Menyelesaikan persyaratan rilis pertama untuk modul TMDB dan drama.
 
 ## In Progress
 
-Verifikasi kontrak dengan respons TMDB simulasi. Verifikasi langsung memerlukan API Read Access Token TMDB.
+Kelima uji otomatis lulus. Semua 13 rute metadata TMDB dan readiness mengembalikan HTTP 200 saat diuji langsung melalui gateway lokal dengan API key testing.
 
 ## Next Up
 
-1. Verifikasi TMDB dengan kredensial proyek dari home server.
+1. Ulangi smoke test TMDB dari home server setelah deployment.
 2. Tambahkan rate limiting per aplikasi, cooldown bersama, dan metrik.
 3. Siapkan pemetaan drama, adapter, registry dukungan per operasi, health worker, dan routing.
 4. Uji playback di browser dan deployment kedua modul di home server.

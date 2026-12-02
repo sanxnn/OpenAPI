@@ -13,6 +13,7 @@ class GatewayTests(unittest.TestCase):
         config = patch.dict(os.environ, {
             "SANXNN_APP_TOKENS": '{"cineon":"test-token"}',
             "TMDB_ACCESS_TOKEN": "mock-tmdb",
+            "TMDB_API_KEY": "unused-test-key",
             "REDIS_URL": "",
         })
         self.enterContext(config)
@@ -44,6 +45,7 @@ class GatewayTests(unittest.TestCase):
     def test_mixed_search_filters_people_and_preserves_upstream_pagination(self):
         def upstream(request):
             self.assertEqual(request.headers["authorization"], "Bearer mock-tmdb")
+            self.assertNotIn("api_key", request.url.params)
             if request.url.path == "/3/configuration":
                 return httpx.Response(200, json={"images": {"secure_base_url": "https://image.tmdb.org/t/p/"}})
             self.assertEqual(request.url.path, "/3/search/multi")
@@ -64,6 +66,29 @@ class GatewayTests(unittest.TestCase):
         self.assertTrue(data["has_next"])
         self.assertEqual([item["media_type"] for item in data["items"]], ["movie", "tv"])
         self.assertEqual(data["items"][0]["poster_url"], "https://image.tmdb.org/t/p/w500/film.jpg")
+
+    def test_v3_key_works_without_bearer_token(self):
+        def upstream(request):
+            self.assertEqual(request.url.params["api_key"], "test-v3-key")
+            self.assertNotIn("authorization", request.headers)
+            return httpx.Response(200, json={"genres": [{"id": 18, "name": "Drama"}]})
+
+        with patch.dict(os.environ, {"TMDB_ACCESS_TOKEN": "", "TMDB_API_KEY": "test-v3-key"}):
+            with TestClient(app) as client:
+                original = app.state.tmdb
+                mock = httpx.AsyncClient(
+                    base_url="https://api.themoviedb.org/3/",
+                    transport=httpx.MockTransport(upstream),
+                )
+                try:
+                    app.state.tmdb = mock
+                    self.assertEqual(client.get("/health/ready").status_code, 200)
+                    response = client.get("/v1/genres?type=movie", headers=self.headers)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.json(), [{"id": 18, "name": "Drama"}])
+                finally:
+                    app.state.tmdb = original
+                    client.portal.call(mock.aclose)
 
     def test_upstream_rate_limit_is_a_retryable_gateway_failure(self):
         self.mock_tmdb(lambda _: httpx.Response(429, headers={"Retry-After": "10"}))

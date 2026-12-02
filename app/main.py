@@ -25,6 +25,7 @@ async def lifespan(app: FastAPI):
         raise ValueError("SANXNN_APP_TOKENS must map application names to non-empty tokens")
     app.state.tokens = tokens
     app.state.tmdb_token = os.getenv("TMDB_ACCESS_TOKEN", "")
+    app.state.tmdb_api_key = os.getenv("TMDB_API_KEY", "")
     redis_url = os.getenv("REDIS_URL")
     app.state.redis = (
         Redis.from_url(redis_url, socket_timeout=0.5, socket_connect_timeout=0.5)
@@ -89,7 +90,8 @@ async def live():
 
 @app.get("/health/ready")
 async def ready(request: Request):
-    configured = bool(request.app.state.tokens and request.app.state.tmdb_token)
+    configured = bool(request.app.state.tokens
+        and (request.app.state.tmdb_token or request.app.state.tmdb_api_key))
     return JSONResponse(
         {"status": "ready" if configured else "configuration_required"},
         status_code=200 if configured else 503,
