@@ -38,7 +38,7 @@ class AnichinClient:
                 response = await self._client.get(
                     f"{source.value}/{operation}",
                     params=params,
-                    headers={"X-API-Key": self._api_key},
+                    headers={"X-API-Key": self._api_key, "User-Agent": "Mozilla/5.0"},
                 )
             if response.status_code == 404:
                 raise APIError(404, "NOT_FOUND", "Resource not found")
