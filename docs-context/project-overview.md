@@ -1,4 +1,4 @@
-# Sanxnn API Gateway
+# OpenAPI Sanxnn
 
 ## Overview
 

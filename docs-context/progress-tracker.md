@@ -1,26 +1,27 @@
-# Progress Tracker
+# Progress Tracker — OpenAPI Sanxnn
 
 ## Current Phase
 
-Perencanaan dan dokumentasi. Implementasi, deployment, serta pengujian upstream belum diverifikasi dalam pekerjaan dokumentasi ini.
+Fondasi FastAPI dan rute metadata TMDB. Integrasi drama dan deployment produksi menunggu implementasi serta verifikasi.
 
 ## Current Goal
 
-Menyiapkan fondasi gateway `/v1` untuk modul TMDB dan drama dalam satu rilis.
+Menyelesaikan persyaratan rilis pertama untuk modul TMDB dan drama.
 
 ## Completed
 
 - PRD v0.3 dan TRD v0.1 tersedia.
-- Enam dokumen konteks dibuat dari PRD, TRD, dan template.
+- Enam dokumen konteks dibuat dari PRD dan TRD.
+- Fondasi FastAPI, autentikasi per aplikasi, cache Redis metadata, rute TMDB, dan Compose ditambahkan.
 
 ## In Progress
 
-Belum ada unit implementasi yang tercatat.
+Verifikasi kontrak dengan respons TMDB simulasi. Verifikasi langsung memerlukan API Read Access Token TMDB.
 
 ## Next Up
 
-1. Siapkan FastAPI, konfigurasi secret, autentikasi, error, dan OpenAPI.
-2. Implementasikan kontrak TMDB dan verifikasi klien pengujian.
+1. Verifikasi TMDB dengan kredensial proyek dari home server.
+2. Tambahkan rate limiting per aplikasi, cooldown bersama, dan metrik.
 3. Siapkan pemetaan drama, adapter, registry dukungan per operasi, health worker, dan routing.
 4. Uji playback di browser dan deployment kedua modul di home server.
 
@@ -29,7 +30,7 @@ Belum ada unit implementasi yang tercatat.
 - Paket, akses, batas kuota, dan cakupan `Retry-After` API drama.
 - Endpoint dan format playback yang berfungsi serta diizinkan untuk setiap pasangan katalog dan API.
 - Latensi upstream dari home server serta hasil kalibrasi timeout, interval probe, TTL, dan batas request per aplikasi.
-- Jalur probe ringan yang tersedia untuk setiap upstream.
+- Jalur probe ringan untuk setiap upstream. Saat pengecekan implementasi awal, dokumentasi Sansekai mengembalikan HTTP 502.
 
 ## Architecture Decisions
 

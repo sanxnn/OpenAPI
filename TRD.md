@@ -1,4 +1,4 @@
-# TRD v0.1 — Sanxnn API Gateway
+# TRD v0.1 — OpenAPI Sanxnn
 
 Dokumen persyaratan teknis berdasarkan PRD v0.3. Rilis pertama mencakup metadata film dan serial TV melalui TMDB serta katalog dan playback drama melalui Sansekai dan Anichin. Gateway berjalan pada `https://api.sanxnn.my.id` di home server dan dikonsumsi oleh backend Cineon baru serta situs pribadi Sanxnn lainnya. Kontrak API dimiliki Sanxnn dan diterbitkan sebagai OpenAPI untuk `/v1`.
 

@@ -1,4 +1,4 @@
-# Sanxnn API Gateway
+# OpenAPI Sanxnn
 
 Gateway terpusat berbasis FastAPI untuk backend Cineon baru dan situs web pribadi Sanxnn. Domain targetnya adalah `https://api.sanxnn.my.id`, dengan kontrak REST JSON `/v1` dan dokumentasi OpenAPI.
 
@@ -18,4 +18,23 @@ Gateway terpusat berbasis FastAPI untuk backend Cineon baru dan situs web pribad
 
 ## Status
 
-Repo ini dimulai dari dokumentasi. Progres implementasi dan verifikasi upstream dicatat di [progress tracker](docs-context/progress-tracker.md).
+Fondasi FastAPI dan kontrak metadata TMDB tersedia. Progres implementasi dan verifikasi upstream dicatat di [progress tracker](docs-context/progress-tracker.md).
+
+## Menjalankan gateway
+
+1. Salin `.env.example` ke `.env`.
+2. Isi `TMDB_ACCESS_TOKEN` dengan API Read Access Token TMDB. Ganti nilai token contoh di `SANXNN_APP_TOKENS` dengan token acak untuk setiap backend.
+3. Jalankan `docker compose up --build`.
+4. Buka `http://localhost:8000/docs` untuk kontrak OpenAPI. Untuk mencoba endpoint, masukkan token aplikasi lewat tombol **Authorize**.
+
+```bash
+curl http://localhost:8000/health/ready
+curl -H "Authorization: Bearer ${SANXNN_TOKEN}" \
+  'http://localhost:8000/v1/search?q=interstellar&type=movie'
+```
+
+Compose mengikat gateway ke localhost pada port 8000. Di home server, arahkan reverse proxy HTTPS untuk `api.sanxnn.my.id` ke port tersebut.
+
+Untuk menjalankan uji lokal, gunakan Python 3.12 dan jalankan `python -m pip install -r requirements.txt`, lalu `python -m unittest discover -s tests -v`. Uji memakai respons upstream simulasi dan dapat berjalan tanpa kredensial.
+
+Modul film dan TV sudah memiliki rute API. Implementasi drama, health worker upstream, rate limiting per aplikasi, dan verifikasi produksi masih tercatat sebagai pekerjaan lanjutan pada [progress tracker](docs-context/progress-tracker.md).

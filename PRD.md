@@ -1,4 +1,4 @@
-# PRD v0.3 — Sanxnn API Gateway
+# PRD v0.3 — OpenAPI Sanxnn
 
 | Atribut | Keputusan |
 |---|---|
@@ -10,7 +10,7 @@
 
 ## 1. Tujuan produk
 
-Sanxnn API Gateway menjadi pintu masuk API untuk situs milik Sanxnn. Gateway mengelola kredensial provider, menormalisasi respons, menyimpan cache, dan menangani gangguan upstream. Backend setiap situs mengonsumsi kontrak Sanxnn.
+OpenAPI Sanxnn menjadi pintu masuk API untuk situs milik Sanxnn. Gateway mengelola kredensial provider, menormalisasi respons, menyimpan cache, dan menangani gangguan upstream. Backend setiap situs mengonsumsi kontrak Sanxnn.
 
 Cineon akan dibangun ulang, termasuk frontend dan UI. Kontrak Sanxnn dirancang untuk kebutuhan baru dan memakai dokumentasi resmi TMDB API v3 sebagai rujukan integrasi metadata. Rilis gateway diuji melalui klien pengujian yang independen dari pembangunan ulang Cineon. UI, akun pengguna, watchlist, dan progres tontonan berada di luar cakupan PRD ini. [Referensi resmi TMDB API v3](https://developer.themoviedb.org/reference/intro/getting-started)
 

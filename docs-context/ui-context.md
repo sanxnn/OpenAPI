@@ -1,8 +1,8 @@
-# UI Context
+# UI Context — OpenAPI Sanxnn
 
 ## Scope
 
-Sanxnn API Gateway adalah layanan backend. Desain UI, tema, token warna, tipografi, radius, pustaka komponen, dan ikon ditentukan di proyek frontend masing-masing. OpenAPI Sanxnn menjadi rujukan integrasi.
+OpenAPI Sanxnn adalah layanan backend. Desain UI, tema, token warna, tipografi, radius, pustaka komponen, dan ikon ditentukan di proyek frontend masing-masing. OpenAPI Sanxnn menjadi rujukan integrasi.
 
 ## Client Integration
 
