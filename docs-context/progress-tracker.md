@@ -41,3 +41,8 @@ Kelima uji otomatis lulus. Semua 13 rute metadata TMDB dan readiness mengembalik
 ## Session Notes
 
 Gunakan dokumentasi resmi TMDB API v3 sebagai rujukan adapter TMDB. Cineon baru mengonsumsi kontrak Sanxnn.
+
+### Status adapter Anichin
+
+- Adapter transport mendukung `foryou?page=…`, `search?query=…`, `detail?id=…`, dan `episode?id=…&ep=…` pada Melolo, DramaBox, dan ReelShort.
+- Uji langsung dengan token trial mengembalikan HTTP 403. Format respons sukses dan playback masih perlu diverifikasi. Rute publik drama menunggu normalisasi payload dan pemetaan ID.
