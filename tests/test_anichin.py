@@ -15,7 +15,7 @@ class AnichinTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(request.headers["User-Agent"], "Mozilla/5.0")
             self.assertNotIn("apikey", request.url.params)
             actual.append((request.url.path, dict(request.url.params)))
-            return httpx.Response(200, json={"data": []})
+            return httpx.Response(200, json={"code": 200, "hasMore": False, "items": []})
 
         async with httpx.AsyncClient(
             base_url="https://api.anichin.bio/", transport=httpx.MockTransport(upstream)
@@ -51,3 +51,34 @@ class AnichinTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(error.exception.status, 503)
                 if status == 429:
                     self.assertEqual(error.exception.headers, {"Retry-After": "10"})
+
+    async def test_feed_normalizes_sample_fields_and_ignores_duplicate_rows(self):
+        payload = {
+            "code": 200,
+            "hasMore": True,
+            "items": [{
+                "id": "42000000000",
+                "title": "Contoh Drama",
+                "cover": "https://example.com/poster.jpg",
+                "synopsis": "Sinopsis",
+                "totalEpisodes": 73,
+            }],
+            "rows": [{"id": "duplicate"}],
+            "total": 1,
+        }
+        transport = httpx.MockTransport(lambda _: httpx.Response(200, json=payload))
+        async with httpx.AsyncClient(
+            base_url="https://api.anichin.bio/", transport=transport
+        ) as http:
+            page = await AnichinClient(http, "mock-key").browse(Catalog.DRAMABOX, 2)
+
+        self.assertEqual(page.page, 2)
+        self.assertTrue(page.has_next)
+        self.assertEqual(len(page.items), 1)
+        self.assertEqual(page.items[0].model_dump(), {
+            "source_id": "42000000000",
+            "title": "Contoh Drama",
+            "poster_url": "https://example.com/poster.jpg",
+            "overview": "Sinopsis",
+            "episode_count": 73,
+        })

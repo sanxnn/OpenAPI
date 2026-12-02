@@ -46,3 +46,4 @@ Gunakan dokumentasi resmi TMDB API v3 sebagai rujukan adapter TMDB. Cineon baru 
 
 - Adapter transport mendukung `foryou?page=…`, `search?query=…`, `detail?id=…`, dan `episode?id=…&ep=…` pada Melolo, DramaBox, dan ReelShort.
 - Adapter mengirim User-Agent sesuai contoh integrasi. Uji langsung `foryou?page=1` untuk DramaBox dan ReelShort mengembalikan HTTP 401 dengan pesan `invalid or expired API key`. Format respons sukses dan playback masih perlu diverifikasi dengan key aktif. Rute publik drama menunggu normalisasi payload dan pemetaan ID.
+- Contoh respons DramaBox `foryou` memverifikasi normalisasi katalog dari `items` dan `hasMore`. Struktur respons sukses ReelShort serta respons detail dan episode masih perlu dikonfirmasi.

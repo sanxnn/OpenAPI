@@ -2,6 +2,7 @@ import asyncio
 from enum import StrEnum
 
 import httpx
+from pydantic import BaseModel, Field, StrictBool, ValidationError
 
 from app.errors import APIError
 
@@ -12,13 +13,61 @@ class Catalog(StrEnum):
     REELSHORT = "reelshort"
 
 
+class CatalogTitle(BaseModel):
+    id: str
+    title: str
+    cover: str | None = None
+    synopsis: str | None = None
+    totalEpisodes: int | None = Field(default=None, ge=0)
+
+
+class CatalogFeed(BaseModel):
+    code: int
+    hasMore: StrictBool
+    items: list[CatalogTitle]
+
+
+class DramaSummary(BaseModel):
+    source_id: str
+    title: str
+    poster_url: str | None
+    overview: str | None
+    episode_count: int | None
+
+
+class DramaPage(BaseModel):
+    items: list[DramaSummary]
+    page: int
+    has_next: bool
+
+
 class AnichinClient:
     def __init__(self, client: httpx.AsyncClient, api_key: str):
         self._client = client
         self._api_key = api_key
 
     async def browse(self, catalog: Catalog, page: int = 1):
-        return await self._get(catalog, "foryou", page=page)
+        payload = await self._get(catalog, "foryou", page=page)
+        try:
+            feed = CatalogFeed.model_validate(payload)
+            if feed.code != 200:
+                raise ValueError("Unsuccessful catalog response")
+        except (ValidationError, ValueError):
+            raise APIError(503, "UPSTREAM_UNAVAILABLE", "Invalid Anichin catalog response") from None
+        return DramaPage(
+            page=page,
+            has_next=feed.hasMore,
+            items=[
+                DramaSummary(
+                    source_id=item.id,
+                    title=item.title,
+                    poster_url=item.cover or None,
+                    overview=item.synopsis or None,
+                    episode_count=item.totalEpisodes,
+                )
+                for item in feed.items
+            ],
+        )
 
     async def search(self, catalog: Catalog, query: str):
         return await self._get(catalog, "search", query=query)
