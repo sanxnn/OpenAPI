@@ -1,6 +1,6 @@
 # TRD v0.4 — OpenAPI Sanxnn
 
-Dokumen persyaratan teknis berdasarkan PRD v0.6. Rilis pertama mencakup metadata film dan serial TV melalui TMDB. Gateway berjalan pada `https://api.sanxnn.my.id` di home server dan dikonsumsi oleh backend Cineon baru serta situs pribadi Sanxnn lainnya. Kontrak API dimiliki Sanxnn dan diterbitkan sebagai OpenAPI untuk `/v1`.
+Dokumen persyaratan teknis berdasarkan PRD v0.6. Rilis produksi v0.1.0 mencakup metadata film dan serial TV melalui TMDB. Gateway berjalan pada `https://api.sanxnn.my.id` di home server dan tersedia untuk backend Cineon dan situs pribadi Sanxnn lainnya. Kontrak API dimiliki Sanxnn dan diterbitkan sebagai OpenAPI untuk `/v1`.
 
 ## 1. Arsitektur
 
@@ -62,4 +62,4 @@ Untuk `type=all`, adapter dapat memakai TMDB Multi Search dan menyaring hasil ke
 | Kontrak | Autentikasi, validasi, pagination, serta respons sukses dan error sesuai kontrak Sanxnn |
 | TMDB | Seluruh 13 rute metadata film dan serial lulus smoke test |
 | Gangguan | Timeout, payload invalid, `5xx`, dan `429` diterjemahkan menjadi error gateway yang sesuai |
-| Deployment | HTTPS, OpenAPI, serta endpoint kesehatan tervalidasi pada domain target |
+| Deployment | HTTPS, OpenAPI, serta endpoint kesehatan tervalidasi pada domain produksi |

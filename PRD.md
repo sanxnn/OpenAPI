@@ -5,14 +5,15 @@
 | Domain | `https://api.sanxnn.my.id` |
 | Pengguna API | Backend Cineon baru dan situs web pribadi Sanxnn lainnya |
 | Deployment | FastAPI di home server Sanxnn |
-| Rilis pertama | Metadata film dan serial TV via TMDB |
+| Status | Produksi, v0.1.0 |
+| Rilis v0.1.0 | Metadata film dan serial TV via TMDB |
 | Dokumentasi kontrak | OpenAPI Sanxnn untuk endpoint `/v1` |
 
 ## 1. Tujuan produk
 
 OpenAPI Sanxnn menjadi pintu masuk API untuk situs milik Sanxnn. Gateway mengelola kredensial TMDB, menormalisasi respons, menyimpan cache, dan menangani gangguan upstream. Backend setiap situs mengonsumsi kontrak Sanxnn.
 
-Cineon akan dibangun ulang, termasuk frontend dan UI. Kontrak Sanxnn dirancang untuk kebutuhan baru dan memakai dokumentasi resmi TMDB API v3 sebagai rujukan integrasi metadata. Rilis gateway diuji melalui klien pengujian yang independen dari pembangunan ulang Cineon. UI, akun pengguna, watchlist, dan progres tontonan berada di luar cakupan PRD ini. [Referensi resmi TMDB API v3](https://developer.themoviedb.org/reference/intro/getting-started)
+Kontrak Sanxnn tersedia di produksi dan memakai dokumentasi resmi TMDB API v3 sebagai rujukan integrasi metadata. Backend Cineon dapat mengonsumsi gateway melalui kontrak tersebut. UI, akun pengguna, watchlist, dan progres tontonan berada di luar cakupan PRD ini. [Referensi resmi TMDB API v3](https://developer.themoviedb.org/reference/intro/getting-started)
 
 ## 2. Modul film dan serial TV
 
@@ -34,7 +35,7 @@ Cineon akan dibangun ulang, termasuk frontend dan UI. Kontrak Sanxnn dirancang u
 
 FastAPI dan Pydantic menyediakan kontrak `/v1`. Klien httpx mengakses TMDB dan Redis menyimpan cache metadata. Docker Compose menjalankan gateway di home server dengan HTTPS melalui reverse proxy. Backend situs memakai kredensial per aplikasi.
 
-## 4. Kriteria penerimaan rilis pertama
+## 4. Kriteria penerimaan rilis produksi
 
 1. Klien pengujian dapat mengakses seluruh fitur metadata film dan serial melalui kontrak Sanxnn.
 2. Autentikasi, validasi, pagination, serta bentuk error mengikuti kontrak API. Status pembatasan kuota TMDB diterjemahkan menjadi gangguan sementara dengan `Retry-After` jika tersedia.

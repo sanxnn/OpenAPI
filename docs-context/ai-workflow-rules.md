@@ -2,7 +2,7 @@
 
 ## Approach
 
-Gunakan PRD untuk ruang lingkup produk dan TRD untuk kontrak, penyimpanan, serta operasional. Kerjakan satu unit yang dapat diverifikasi pada satu waktu. Nilai konfigurasi yang masih usulan dapat dikalibrasi berdasarkan pengukuran home server.
+Gateway beroperasi di produksi. Gunakan PRD untuk ruang lingkup produk dan TRD untuk kontrak, cache, serta operasional. Kerjakan satu unit yang dapat diverifikasi pada satu waktu. Nilai konfigurasi yang masih usulan dapat dikalibrasi berdasarkan pengukuran home server.
 
 ## Scoping Rules
 
@@ -12,7 +12,7 @@ Gunakan PRD untuk ruang lingkup produk dan TRD untuk kontrak, penyimpanan, serta
 
 ## Protected Files and Data
 
-Jaga kompatibilitas kontrak `/v1` dan integritas migrasi database yang sudah diterapkan. Gunakan fixture yang disamarkan. Simpan token dan kredensial di secret store sesuai deployment.
+Jaga kompatibilitas kontrak produksi `/v1`. Gunakan fixture yang disamarkan. Simpan token dan kredensial di secret store sesuai deployment.
 
 ## Keeping Docs in Sync
 

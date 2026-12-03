@@ -1,13 +1,14 @@
 # Progress Tracker — OpenAPI Sanxnn
 
-## Selesai
+## Status produksi
 
-- FastAPI, autentikasi per aplikasi, cache metadata Redis, konfigurasi Compose, dan 13 rute TMDB tersedia.
-- Uji langsung TMDB sebelumnya mengembalikan HTTP 200 pada seluruh 13 rute.
-- Cakupan rilis saat ini adalah metadata TMDB, sesuai PRD v0.6 dan TRD v0.4.
+- Rilis layanan `v0.1.0` aktif di `https://api.sanxnn.my.id`. Skema produksi memuat 13 rute metadata TMDB.
+- Pada 3 Desember 2026, HTTPS, Swagger UI, OpenAPI, liveness, dan readiness mengembalikan respons yang diharapkan. Root mengembalikan `307` ke `/docs`. Endpoint metadata yang diuji mengembalikan `401` tanpa token.
+- Uji TMDB terautentikasi sebelumnya dilakukan melalui gateway lokal. Verifikasi produksi di atas memakai endpoint publik dan request tanpa token.
 
-## Berikutnya
+## Operasional
 
-1. Uji deployment Docker Compose di home server dan konfigurasi HTTPS untuk domain target.
-2. Ulangi smoke test 13 rute dari home server, lalu validasi alur backend Cineon terhadap OpenAPI.
-3. Ukur latensi, penggunaan kuota, dan efektivitas cache dari home server.
+- Pantau endpoint kesehatan, error TMDB, penggunaan kuota, dan efektivitas cache jika Redis diaktifkan.
+- Setelah perubahan deployment, ulangi smoke test melalui domain produksi dan uji request terautentikasi dari backend konsumen.
+
+[Swagger UI produksi](https://api.sanxnn.my.id/docs) · [Skema OpenAPI produksi](https://api.sanxnn.my.id/openapi.json)

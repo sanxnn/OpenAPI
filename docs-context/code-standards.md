@@ -10,8 +10,8 @@
 
 - Gunakan `/v1`, autentikasi per aplikasi, timestamp UTC, serta `items`, `page`, dan `has_next` pada daftar.
 - Pertahankan format `error.code`, `error.message`, dan `request_id`. Gunakan `503` saat TMDB gagal atau membatasi request.
-- Batas awal yang diusulkan ialah 3 detik per request upstream. Hormati `Retry-After` upstream.
-- Hindari log rahasia, header autentikasi,.
+- Batas request TMDB adalah 3 detik. Hormati `Retry-After` upstream.
+- Jangan catat rahasia dan header autentikasi dalam log.
 
 ## Data and Storage
 

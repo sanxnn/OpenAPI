@@ -1,8 +1,17 @@
 # OpenAPI Sanxnn
 
-Gateway terpusat berbasis FastAPI untuk backend Cineon baru dan situs web pribadi Sanxnn. Domain targetnya adalah `https://api.sanxnn.my.id`, dengan kontrak REST JSON `/v1` dan dokumentasi OpenAPI.
+**Status: Rilis produksi v0.1.0.** OpenAPI Sanxnn melayani metadata film dan serial TV untuk backend Cineon dan situs web pribadi Sanxnn.
 
-## Cakupan rilis pertama
+| Akses produksi | URL |
+|---|---|
+| Base URL | [https://api.sanxnn.my.id](https://api.sanxnn.my.id/) |
+| Swagger UI | [`/docs`](https://api.sanxnn.my.id/docs) |
+| Skema OpenAPI | [`/openapi.json`](https://api.sanxnn.my.id/openapi.json) |
+| Readiness | [`/health/ready`](https://api.sanxnn.my.id/health/ready) |
+
+Endpoint metadata memakai REST JSON `/v1` dan memerlukan token Bearer aplikasi.
+
+## Cakupan rilis v0.1.0
 
 - **Film dan serial TV** — metadata dari TMDB API v3, termasuk katalog, pencarian, detail, musim, episode, dan referensi trailer.
 - **Operasional** — autentikasi antarserver, endpoint kesehatan, cache metadata melalui Redis, dan deployment Docker Compose di home server.
@@ -14,10 +23,6 @@ Gateway terpusat berbasis FastAPI untuk backend Cineon baru dan situs web pribad
 | [PRD](PRD.md) | Tujuan, cakupan, kontrak awal, dan kriteria rilis |
 | [TRD](TRD.md) | Arsitektur, penyimpanan, routing, dan persyaratan teknis |
 | [Konteks proyek](docs-context/) | Ringkasan proyek, arsitektur, standar kode, alur kerja, integrasi frontend, dan tracker |
-
-## Status
-
-Fondasi FastAPI dan kontrak metadata TMDB tersedia. Progres implementasi dan verifikasi upstream dicatat di [progress tracker](docs-context/progress-tracker.md).
 
 ## Menjalankan lokal di Linux tanpa Docker
 

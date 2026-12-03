@@ -1,6 +1,6 @@
 # Project Overview — OpenAPI Sanxnn
 
-OpenAPI Sanxnn adalah gateway FastAPI untuk metadata film dan serial TV dari TMDB. Gateway menyediakan kontrak REST JSON `/v1` di `https://api.sanxnn.my.id` untuk backend Cineon baru dan situs pribadi Sanxnn.
+OpenAPI Sanxnn adalah gateway FastAPI untuk metadata film dan serial TV dari TMDB. Gateway menyediakan kontrak REST JSON `/v1` di `https://api.sanxnn.my.id` untuk backend Cineon dan situs pribadi Sanxnn. **Status: produksi v0.1.0.**
 
 ## Alur utama
 

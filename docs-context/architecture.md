@@ -5,7 +5,7 @@
 | API | FastAPI, Pydantic, Uvicorn | Routing, validasi, OpenAPI, dan runtime |
 | Upstream | httpx.AsyncClient | Koneksi yang dipakai ulang ke TMDB |
 | Cache | Redis | Metadata katalog, pencarian, detail, genre, dan konfigurasi gambar |
-| Deployment | Docker Compose dan reverse proxy HTTPS | Gateway di network eksternal `proxy` |
+| Deployment produksi | Docker Compose dan Nginx Proxy Manager | Gateway di network eksternal `proxy` pada home server |
 
 ## Batas sistem
 
