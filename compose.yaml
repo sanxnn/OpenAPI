@@ -1,20 +1,12 @@
 services:
   api:
     build: .
+    container_name: openapi-sanxnn
     env_file: .env
+    restart: unless-stopped
     networks:
-      default: {}
-      proxy:
-        aliases:
-          - openapi-sanxnn
-    depends_on:
-      - redis
-    restart: unless-stopped
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
+      - proxy
 
 networks:
   proxy:
     external: true
-    name: proxy

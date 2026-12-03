@@ -53,7 +53,7 @@ Untuk `type=all`, adapter dapat memakai TMDB Multi Search dan menyaring hasil ke
 - Batas waktu request TMDB adalah 3 detik. TTL Redis adalah 5 menit untuk tren, katalog, dan pencarian, 30 menit untuk detail, musim, kredit, dan video, serta 24 jam untuk genre dan konfigurasi gambar.
 - `/health/live` menunjukkan bahwa proses berjalan. `/health/ready` memeriksa konfigurasi token aplikasi dan kredensial TMDB. Gunakan smoke test terpisah untuk memverifikasi konektivitas upstream.
 - Konfigurasikan `TMDB_ACCESS_TOKEN` atau `TMDB_API_KEY`. Jika keduanya tersedia, adapter memakai access token. Simpan nilai kredensial di lingkungan server dan redaksi dari log.
-- Jalankan FastAPI dan Redis melalui Docker Compose. Terminasikan HTTPS di reverse proxy.
+- Docker Compose menjalankan container `openapi-sanxnn` di network eksternal `proxy`. Nginx Proxy Manager menangani HTTPS dan meneruskan trafik ke `http://openapi-sanxnn:8000`. Cache memakai Redis yang sudah tersedia pada network tersebut jika `REDIS_URL` diisi.
 
 ## 5. Pengujian
 
