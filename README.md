@@ -91,13 +91,14 @@ Jalankan tes otomatis dengan `python -m unittest discover -s tests -v` dari virt
 
 1. Salin `.env.example` ke `.env` jika belum ada. Gunakan `REDIS_URL=redis://redis:6379/0` untuk Redis yang disediakan Compose.
 2. Isi `TMDB_ACCESS_TOKEN` dengan API Read Access Token TMDB atau `TMDB_API_KEY` dengan API key v3. Jika keduanya diisi, gateway memakai Read Access Token. Ganti nilai token contoh di `SANXNN_APP_TOKENS` dengan token acak untuk setiap backend.
-3. Jalankan `docker compose up --build`.
-4. Buka `http://localhost:8000/docs` untuk kontrak OpenAPI. Untuk mencoba endpoint, masukkan token aplikasi lewat tombol **Authorize**.
+3. Pastikan network Docker eksternal `proxy` tersedia dan container reverse proxy juga tergabung di dalamnya. Jika network belum ada, buat dengan `docker network create proxy`.
+4. Jalankan `docker compose up -d --build`.
+5. Konfigurasikan reverse proxy untuk meneruskan `https://api.sanxnn.my.id` ke `http://openapi-sanxnn:8000`. Buka domain tersebut untuk menuju Swagger UI. Untuk mencoba endpoint, masukkan token aplikasi lewat tombol **Authorize**.
 
 ```bash
-curl http://localhost:8000/health/ready
+curl https://api.sanxnn.my.id/health/ready
 curl -H "Authorization: Bearer ${SANXNN_TOKEN}" \
-  'http://localhost:8000/v1/search?q=interstellar&type=movie'
+  'https://api.sanxnn.my.id/v1/search?q=interstellar&type=movie'
 ```
 
-Compose mengikat gateway ke localhost pada port 8000. Di home server, arahkan reverse proxy HTTPS untuk `api.sanxnn.my.id` ke port tersebut.
+Gateway menerima trafik melalui network `proxy`. Port 8000 tersedia antar-container, dan Redis berada di jaringan default Compose.

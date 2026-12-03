@@ -2,11 +2,19 @@ services:
   api:
     build: .
     env_file: .env
-    ports:
-      - "127.0.0.1:8000:8000"
+    networks:
+      default: {}
+      proxy:
+        aliases:
+          - openapi-sanxnn
     depends_on:
       - redis
     restart: unless-stopped
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+
+networks:
+  proxy:
+    external: true
+    name: proxy
